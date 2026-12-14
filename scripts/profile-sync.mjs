@@ -18,8 +18,11 @@
 import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir } from 'node:os'
+import { fileURLToPath } from 'node:url'
 
 const PLUGIN = 'dsh-experience-plugin'
+/** 本仓库根目录（避免在提示文案里写死本机路径）。 */
+const repoRoot = fileURLToPath(new URL('..', import.meta.url)).replace(/[\\/]+$/, '')
 const mode = process.argv[2] ?? 'status'
 
 if (!['status', 'apply', 'rollback'].includes(mode)) {
@@ -66,7 +69,7 @@ if (mode === 'apply') {
   if (!existsSync(linkTarget)) {
     console.error(`junction 缺失：${linkTarget}`)
     console.error('先建链接再跑本脚本：')
-    console.error(`  New-Item -ItemType Junction -Path "${linkTarget}" -Target "F:\\EdenOS\\AI\\dsh-experience-plugin"`)
+    console.error(`  New-Item -ItemType Junction -Path "${linkTarget}" -Target "${repoRoot}"`)
     process.exit(2)
   }
   if (depNow !== linkSpec) {

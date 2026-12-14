@@ -24,6 +24,11 @@ DSH（DeepSeek Harness）日用功能插件：CLI 请求模拟、MCP / Skills �
 > 并转发它的 `restart()` / `probe()` 做「重启」「测试」。老版本（< 0.2.2）取不到该服务，
 > 自动退回原判断，行为与之前一致。
 
+> **0.7.15 起兼容 DSH 0.3.0-rc.1**：`peerDependencies` 追加 `^0.3.0-rc.1`。
+> DSH 自 0.2.1-alpha.3 起按 `engines.dsh` → `peerDependencies` 校验插件兼容性，范围不覆盖就整包跳过
+> （启动日志 `dsh: skipping profile bundle "dsh-experience-plugin": ...`）。0.3.0-rc.1 未改设置契约、
+> 设置面板结构与下面用到的宿主 API，代码无需改动。
+
 ## 实现约束
 
 **1. `settings.mutate` 的 `set` 是整体替换，不是深合并。**
@@ -196,12 +201,17 @@ DSH 的设置契约只有两条，插件靠 `typeof settings.register === 'funct
 | DSH 线 | 契约 | 命名空间来源 | peer 范围 |
 | --- | --- | --- | --- |
 | `0.1.5-rc.x`（稳定线） | 有 `settings.register()` | 插件注册时指定 | `^0.1.5-rc.1` |
-| `0.1.7-alpha.x` 起（含 rc / `0.2.0-rc.x` / `0.2.1-rc.x` / `0.2.2-rc.x`） | 无 `register`；可写字段必须 `.volatile()` | loader 条目 id | `^0.1.7-alpha.1` / `^0.2.0-rc.1` / `^0.2.1-alpha.1` / `^0.2.2-rc.1` |
+| `0.1.7-alpha.x` 起（含 rc / `0.2.0-rc.x` / `0.2.1-rc.x` / `0.2.2-rc.x` / `0.3.0-rc.x`） | 无 `register`；可写字段必须 `.volatile()` | loader 条目 id | `^0.1.7-alpha.1` / `^0.2.0-rc.1` / `^0.2.1-alpha.1` / `^0.2.2-rc.1` / `^0.3.0-rc.1` |
 
 `0.2.0-rc.1`、`0.2.1-rc.2` 的 `dsh-settings` 与 `0.1.7` 线逐字一致（`volatile` 机制、
 「命名空间 = `configEditor.entries()` 里 `options.id === ns`」、三条报错文案全同），
 `cordis-plugin-loader` 1.0.6 的 `Entry.options` / `entries()` / `disabled` 形状也未变，
 故三条线共用同一分支。
+
+`0.3.0-rc.1` 已核对：`dsh-settings` 仍无 `register`、命名空间仍取 loader 条目 id；
+设置面板仍是 `"title header" / "nav options"` 四区 grid（子节点顺序 `navTitle, nav, header, options` 未变）；
+宿主侧用到的 `createUserMessage`、`credentialRef`、`ctx.llm.listProviders/listModels`、
+`ctx.credentials.resolve`、`@deepseek-ai/dsh-mcp-client` 的 `apply` 均仍在，故追加 `^0.3.0-rc.1`，分支不变。
 
 semver 的预发布规则要求**每个 minor 显式补一段 alternation**：`^0.1.7-alpha.1` 不匹配
 `0.2.0-rc.1`，`^0.2.0-rc.1` 也不匹配 `0.2.1-rc.2`。DSH 发新 minor 时：先跑
